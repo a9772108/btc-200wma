@@ -123,8 +123,23 @@ php bin/import.php</pre>
     <p class="status" id="status"></p>
 
     <figure class="chart-wrap">
-        <canvas id="chart" tabindex="0" aria-label="Bitcoin price against its <?= (int) $weeks ?>-week moving average. Use the mouse wheel or pinch to zoom, drag to pan, and double-click or press 0 to reset." role="img"></canvas>
+        <canvas id="chart" tabindex="0" aria-label="Bitcoin price against its <?= (int) $weeks ?>-week moving average. Use the mouse wheel or pinch to zoom, drag to pan, and double-click or press 0 to reset." aria-describedby="chart-key" role="img"></canvas>
     </figure>
+
+    <!--
+        Encodings the legend cannot carry: the shaded region is an area rather
+        than a series (so it was filtered out of the legend), and the dot markers
+        are drawn by plugins that have no legend entries at all. Listed here so a
+        reader is not left guessing what the amber tint or the coloured dots are.
+    -->
+    <p class="chart-key" id="chart-key">
+        <span><i class="key-area" aria-hidden="true"></i>Shaded: price below the average</span>
+        <span><i class="key-dash" aria-hidden="true"></i>Dashed orange: projected, not recorded</span>
+        <span><i class="key-line" aria-hidden="true"></i>Vertical lines: halvings</span>
+        <span><i class="key-dot key-dot-peak" aria-hidden="true"></i>Cycle top</span>
+        <span><i class="key-dot key-dot-golden" aria-hidden="true"></i>Golden cross</span>
+        <span><i class="key-dot key-dot-death" aria-hidden="true"></i>Death cross</span>
+    </p>
 
     <dl class="stats" id="stats"></dl>
 

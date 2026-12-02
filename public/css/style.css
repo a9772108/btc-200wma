@@ -5,7 +5,7 @@
     --muted: #6b7280;
     --line: #e5e7eb;
     --bg: #ffffff;
-    --price: #9aa3af;
+    --price: #5b6472;
     --ma: #f7931a;
     --below: rgba(247, 147, 26, 0.22);
     --radius: 10px;
@@ -146,6 +146,59 @@ main {
 }
 
 /* ----------------------------------------------------------------- chart */
+/* Key for the encodings the legend cannot express: the below-average area (a
+   region, not a series) and the plugin-drawn markers. Quiet by design - this is
+   a reference, not a call to action. */
+.chart-key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+    margin: 0 0 10px;
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+.chart-key span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.chart-key i {
+    display: inline-block;
+    flex: 0 0 auto;
+}
+
+.chart-key .key-area {
+    width: 14px;
+    height: 10px;
+    border-radius: 2px;
+    background: rgba(247, 147, 26, 0.38);
+}
+
+.chart-key .key-dash {
+    width: 16px;
+    height: 0;
+    border-top: 2px dashed var(--ma);
+}
+
+.chart-key .key-line {
+    width: 0;
+    height: 12px;
+    border-left: 2px solid #6d5f9e;
+}
+
+.chart-key .key-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.chart-key .key-dot-peak   { background: #a16207; }
+.chart-key .key-dot-golden { background: #15803d; }
+.chart-key .key-dot-death  { background: #b91c1c; }
+
 .chart-wrap {
     position: relative;
     width: 100%;
@@ -225,6 +278,11 @@ main {
 .stat dd.pi { color: #c2405a; }
 .stat dd.dma { color: #1e4f66; }
 .stat dd small { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+
+/* The DMA card carries a second line of information (which cross, and when).
+   Left inline it breaks mid-phrase when the card is narrow - "Below both
+   golden" / "cross 9 Sep 2026" - so it gets its own line at every width. */
+.stat dd.dma small { display: block; }
 
 /* -------------------------------------------------------- peak table */
 .peak-section {

@@ -13,7 +13,7 @@
     var API = BASE + '/api/series.php';
     var ORANGE = '#f7931a';
     var ORANGE_DEEP = '#b45309';
-    var PRICE = '#9aa3af';
+    var PRICE = '#5b6472';
     var INK = '#111318';
 
     var state = { mode: 'weekly', range: 'all', since: 0, log: true, halvings: true, pi: true, dma: true, peaks: true, projection: true };
@@ -47,6 +47,12 @@
             var area = c.chartArea;
             var ctx = c.ctx;
 
+            // Collected first, drawn second. Drawing as we went meant five live
+            // series produced five labels on top of each other in the one-day
+            // view, which is unreadable - and the single-point view is exactly
+            // where the labels matter most, because the lines have no shape.
+            var labels = [];
+
             c.data.datasets.forEach(function (ds, i) {
                 var meta = c.getDatasetMeta(i);
                 if (!meta || meta.hidden) return;
@@ -57,21 +63,57 @@
                 var v = ds.data[0];
                 if (v === null || v === undefined || isNaN(v)) return;
 
-                var text = ds.label + ' ' + money(v);
-                ctx.save();
-                ctx.font = '600 12px -apple-system, Segoe UI, Roboto, sans-serif';
-                ctx.textBaseline = 'middle';
+                // The below-average fill has no stroke of its own - it exists to
+                // shade the gap down to the average line. It was filtered out of
+                // the legend for the same reason, so it should not claim a label
+                // here either.
+                if (!ds.borderWidth) return;
 
-                var w = ctx.measureText(text).width;
+                labels.push({
+                    text: ds.label + ' ' + money(v),
+                    x: point.x,
+                    y: point.y,
+                    color: ds.borderColor || INK
+                });
+            });
+
+            if (!labels.length) return;
+
+            var LINE = 14;
+
+            labels.sort(function (a, b) { return a.y - b.y; });
+
+            // Nudge downward only: a label may sit below its dot, but pushing
+            // one up could lift it above the plot area it belongs to.
+            var prev = -Infinity;
+            labels.forEach(function (l) {
+                if (l.y - prev < LINE) l.y = prev + LINE;
+                prev = l.y;
+            });
+
+            // If the stack ran past the bottom, slide the whole run back up so
+            // it stays inside the plot.
+            var overflow = labels[labels.length - 1].y - (area.bottom - 4);
+            if (overflow > 0) {
+                labels.forEach(function (l) { l.y -= overflow; });
+            }
+
+            ctx.save();
+            ctx.font = '600 12px -apple-system, Segoe UI, Roboto, sans-serif';
+            ctx.textBaseline = 'middle';
+
+            labels.forEach(function (l) {
+                var w = ctx.measureText(l.text).width;
 
                 // To the right of the dot, unless that would run off the plot.
-                var left = point.x + 10;
-                if (left + w > area.right - 2) left = point.x - 10 - w;
+                var left = l.x + 10;
+                if (left + w > area.right - 2) left = l.x - 10 - w;
 
-                ctx.fillStyle = ds.borderColor || INK;
-                ctx.fillText(text, left, point.y);
-                ctx.restore();
+                ctx.fillStyle = l.color;
+                ctx.fillText(l.text, left, l.y);
             });
+
+            ctx.restore();
         }
     };
 
@@ -352,6 +394,65 @@
     };
 
     /**
+     * Marks where real data ends.
+     *
+     * The axis runs past the last stored day to fit the 1× projection and the
+     * next halving, which puts dashed, computed values in the same plot as
+     * recorded prices. Without a visible boundary a reader glancing at the chart
+     * has no way to tell that the right-hand stretch is arithmetic - the status
+     * line said so, but prose under a chart is easy to miss.
+     *
+     * A tinted band plus a dashed rule makes the distinction something you see
+     * rather than something you are told.
+     */
+    var projectedRegion = {
+        id: 'projectedRegion',
+        afterDatasetsDraw: function (c) {
+            var lastReal = (c.$visibleLastRealIndex !== undefined && c.$visibleLastRealIndex !== null)
+                ? c.$visibleLastRealIndex
+                : c.$lastRealIndex;
+            if (lastReal === undefined || lastReal === null) return;
+
+            var labels = c.data.labels;
+            var area = c.chartArea;
+
+            // Nothing to separate when the axis ends on a real day, and nothing
+            // to draw when the whole visible window is already projected.
+            if (lastReal < 0 || lastReal >= labels.length - 1) return;
+
+            var x = c.scales.x;
+            var px = x.getPixelForValue(lastReal);
+            if (px >= area.right - 1) return;
+
+            var ctx = c.ctx;
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(107, 114, 128, 0.055)';
+            ctx.fillRect(px, area.top, area.right - px, area.bottom - area.top);
+
+            ctx.beginPath();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = '#9ca3af';
+            ctx.lineWidth = 1;
+            ctx.moveTo(px, area.top);
+            ctx.lineTo(px, area.bottom);
+            ctx.stroke();
+            ctx.restore();
+
+            // Along the bottom edge, not the top: halving labels and cycle-top
+            // prices both live up there, and at the default zoom the projected
+            // band sits directly under the "next ≈ 2028" halving marker.
+            ctx.save();
+            ctx.font = '600 10px -apple-system, Segoe UI, Roboto, sans-serif';
+            ctx.fillStyle = '#6b7280';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText('projected', area.right - 5, area.bottom - 5);
+            ctx.restore();
+        }
+    };
+
+    /**
      * Index of the first label on or after $date, or null when the date falls
      * outside the plotted range. Both ends matter: clamping an earlier date to
      * index 0 drew a stray halving line at the left edge of a one-week view.
@@ -591,8 +692,12 @@
         var stats = data.stats || {};
         var ratio = stats.ratio || 1;
         var relation = ratio >= 1 ? 'above' : 'below';
+        // No "today": the source lags, so the headline figure is the latest
+        // stored day and the date sits right beside it. Saying "today" about a
+        // two-day-old price is the kind of small inaccuracy that undermines the
+        // rest of the page.
         subEl.innerHTML =
-            '<strong>' + money(stats.price) + '</strong> today vs a <strong>' +
+            '<strong>' + money(stats.price) + '</strong> vs a <strong>' +
             money(stats.ma) + '</strong> average — ' +
             (Math.abs(ratio - 1) * 100).toFixed(0) + '% ' + relation +
             ' <span class="muted">(data to ' + shortDate(data.to) + ')</span>';
@@ -731,7 +836,11 @@
             label: 'BTC price',
             data: price,
             borderColor: PRICE,
-            borderWidth: 1.15,
+            // 1.6px at #5b6472 is the line the eye should reach first. At 1.15px
+            // and #9aa3af it sat at 2.55:1 against white - under the 3:1 that a
+            // graphic carrying information needs - and the heavier orange average
+            // drew the attention instead of the series it is measured against.
+            borderWidth: 1.6,
             pointRadius: singlePoint ? 4 : 0,
             pointHoverRadius: singlePoint ? 6 : 0,
             pointBackgroundColor: PRICE,
@@ -814,7 +923,7 @@
 
         var cfg = {
             type: 'line',
-            plugins: [halvingLines, piLines, dmaCrossMarkers, peakMarkers, pointLabels],
+            plugins: [projectedRegion, halvingLines, piLines, dmaCrossMarkers, peakMarkers, pointLabels],
             data: {
                 labels: labels,
                 datasets: datasets
@@ -970,6 +1079,10 @@
         chart.$dmaSlowIndex = showDma ? idx.dmaSlow : undefined;
         chart.$peaks = (state.peaks && data.peaks && data.peaks.items) ? data.peaks.items : [];
 
+        // Where recorded prices stop and the projected stretch begins. The
+        // projectedRegion plugin tints everything to the right of this index.
+        chart.$lastRealIndex = futureDays > 0 ? labels.length - 1 - futureDays : labels.length - 1;
+
         chart.update('none');
 
         if (keep) {
@@ -992,7 +1105,16 @@
             stat('BTC price', money(stats.price)) +
             stat('200-week average', money(stats.ma), 'ma') +
             stat('Price vs average', sign + premium.toFixed(1) + '%') +
-            stat('Days below average', (stats.below_pct || 0).toFixed(1) + '%') +
+            // The denominator, not just the share. "8.8%" alone invites the
+            // reading "8.8% of recent days", but below_pct is computed over
+            // every day the average has ever existed, which starts in 2014.
+            stat(
+                'Days below average',
+                (stats.below_pct || 0).toFixed(1) + '%' +
+                    (stats.points
+                        ? '<small> of ' + Math.round(stats.points).toLocaleString('en-US') + ' days</small>'
+                        : '')
+            ) +
             dmaStat(data) +
             piStat(data);
 
@@ -1269,6 +1391,10 @@
             // the arrays it is given and the untouched ones stay reusable.
             chart.data.labels = full.slice();
 
+            // The boundary is an index into the plotted labels, so it has to
+            // move with them: zooming leaves this pointing at the wrong day.
+            chart.$visibleLastRealIndex = chart.$lastRealIndex;
+
             for (var d = 0; d < chart.data.datasets.length; d++) {
                 chart.data.datasets[d].data = chart.$series[d].slice();
             }
@@ -1292,6 +1418,11 @@
             var labels = full.slice(a, b + 1);
 
             chart.data.labels = labels;
+
+            // Same index, shifted into the visible window. Negative or beyond
+            // the slice both mean "no boundary in view", which the plugin
+            // already handles by drawing nothing.
+            chart.$visibleLastRealIndex = chart.$lastRealIndex - a;
 
             // Slice every dataset by the same window, whatever the count. The
             // Pi Cycle pair is optional, so index arithmetic would break the
