@@ -163,30 +163,6 @@ php bin/import.php</pre>
         <p class="peak-note" id="peak-note"></p>
     </section>
 
-    <section class="peak-section" id="projection-section" hidden>
-        <h2>1&times; the 200-week average</h2>
-        <p class="projection-assumption" id="projection-assumption"></p>
-        <div class="table-wrap">
-            <table class="peak-table" id="projection-table">
-                <thead>
-                    <tr>
-                        <th scope="col">When</th>
-                        <th scope="col" class="num">1&times; level</th>
-                        <th scope="col" class="num">Price would need</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-        </div>
-        <p class="peak-note">
-            This is arithmetic, not a forecast. The average is a lagged mean, so it
-            keeps moving even if price stands still &mdash; and it moves in the
-            direction of the prices leaving the window. When cheap history is
-            leaving, a flat price falls further behind the average rather than
-            catching up.
-        </p>
-    </section>
-
     <footer class="foot">
         <p>
             Source: blockchain.info daily market price, stored in MySQL.

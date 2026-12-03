@@ -351,13 +351,6 @@ main {
     color: var(--muted);
 }
 
-.projection-assumption {
-    margin: 0 0 10px;
-    max-width: 78ch;
-    font-size: 0.84rem;
-    color: var(--ink);
-}
-
 /* Narrow screens: five columns do not fit, and a horizontally scrolling table
    hides the numbers people came for behind an invisible edge. Each row becomes
    a small block instead, with its own labels. */

@@ -209,8 +209,12 @@ fourth.
 ## 1× the 200-week average (projection)
 
 Toggled by **1× projection** (on by default). A dashed orange line continues the
-200-week average beyond the last real day, and a table lists what 1× would be at
-several future dates.
+200-week average beyond the last real day.
+
+There used to be a table here listing what 1× would be at several future dates.
+It was removed: the numbers were arithmetic on a stated assumption, but a table
+of future prices reads as a forecast however carefully it is captioned, and the
+line already shows the same movement without inviting that reading.
 
 **This is arithmetic, not a forecast.** Nothing here predicts where Bitcoin will
 trade. A moving average is a lagged mean, so given an assumption about future
@@ -232,8 +236,7 @@ what most people expect:
   projection peaks around mid-2028 and declines after.
 
 So "1× the average" is not a fixed level to aim at. It is a moving target, and
-its direction depends entirely on which prices are leaving the window. The table
-shows the level at several dates rather than one number for exactly that reason.
+its direction depends entirely on which prices are leaving the window.
 
 Both average definitions are supported, by appending synthetic days and running
 the **same** `MovingAverage` used for the chart. A projected line that quietly

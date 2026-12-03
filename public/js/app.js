@@ -135,9 +135,6 @@
     var peakSectionEl = document.getElementById('peak-section');
     var peakTableBodyEl = document.querySelector('#peak-table tbody');
     var peakNoteEl = document.getElementById('peak-note');
-    var projSectionEl = document.getElementById('projection-section');
-    var projTableBodyEl = document.querySelector('#projection-table tbody');
-    var projAssumptionEl = document.getElementById('projection-assumption');
 
     var HALVING = '#6d5f9e';        // muted violet: clearly not price data
     var PI = '#c2405a';             // crimson: likewise, and distinct from violet
@@ -704,7 +701,6 @@
 
         renderStats(stats, data);
         renderPeakTable(data);
-        renderProjection(data);
         var plotted = labels.length - futureDays;
         var statusText = plotted.toLocaleString('en-US') +
             (plotted === 1 ? ' day plotted' : ' days plotted');
@@ -1187,62 +1183,7 @@
     }
 
     /**
-     * What 1x the 200-week average is now, and what it drifts to.
-     *
-     * The point of showing several dates rather than one number is that 1x is a
-     * moving level: a moving average is a lagged mean, so it keeps travelling
-     * even in a flat market, and its direction depends on which prices are
-     * leaving the window. A single target would imply a fixed goal that does not
-     * exist.
-     */
-    function renderProjection(data) {
-        if (!projSectionEl || !projTableBodyEl) return;
-
-        var projection = data.projection;
-
-        if (!state.projection || !projection || !projection.labels || !projection.labels.length) {
-            projSectionEl.hidden = true;
-            return;
-        }
-
-        projSectionEl.hidden = false;
-
-        projAssumptionEl.textContent =
-            'Assume ' + money(projection.assumed_price) + ' holds from ' +
-            shortDate(projection.from) + '. The line beyond the last real day is what the ' +
-            '200-week average becomes under that assumption.';
-
-        // A handful of milestones rather than every day: today, then roughly
-        // quarterly-ish steps across the projection.
-        var picks = [0];
-        var step = Math.max(1, Math.round(projection.labels.length / 5));
-        for (var i = step; i < projection.labels.length; i += step) picks.push(i);
-        picks.push(projection.labels.length - 1);
-
-        var seen = {};
-        var now = (data.stats && data.stats.price) || projection.assumed_price;
-        var html = '';
-
-        picks.forEach(function (i) {
-            if (seen[i]) return;
-            seen[i] = true;
-
-            var level = projection.ma[i];
-            if (level === null || level === undefined) return;
-
-            var needPct = (level / now - 1) * 100;
-
-            html += '<tr>' +
-                '<td data-label="When">' + shortDate(projection.labels[i]) + '</td>' +
-                '<td class="num" data-label="1&times; level">' + money(level) + '</td>' +
-                '<td class="num peak-mult" data-label="Price would need">' +
-                    (needPct >= 0 ? '+' : '') + needPct.toFixed(1) + '%</td>' +
-                '</tr>';
-        });
-
-        projTableBodyEl.innerHTML = html;
-    }
-
+     * One figure card. */
     function stat(label, value, cls) {
         return '<div class="stat"><dt>' + label + '</dt>' +
                '<dd' + (cls ? ' class="' + cls + '"' : '') + '>' + value + '</dd></div>';
