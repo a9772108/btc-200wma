@@ -14,6 +14,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.shared import Inches, Pt, RGBColor
 
 ANALYSIS = json.loads(Path(r"C:\Users\papo\btc-200wma\data\analysis.json").read_text(encoding="utf-8"))
+BELOW = json.loads(Path(r"C:\Users\papo\btc-200wma\data\halving_below_wma.json").read_text(encoding="utf-8"))
 
 INK = RGBColor(0x11, 0x13, 0x18)
 MUTED = RGBColor(0x6B, 0x72, 0x80)
@@ -334,7 +335,80 @@ para(
 )
 
 # ---------------------------------------------------------------------- 6
-h("6.  The halving pattern", 1)
+h("6.  How much of each cycle is spent below the average", 1)
+
+para(
+    "Because the 200-week average is swept up in halving narratives, it is worth "
+    "measuring what it actually delivered inside each four-year window. The counts below "
+    "are days where the daily close was below that day's average, grouped by which "
+    "halving cycle the stretch began in."
+)
+
+_halvings = BELOW["halvings"]
+
+table(
+    ["Cycle", "Window", "Days below", "% of window", "Stretches", "Deepest"],
+    [
+        [
+            x["name"],
+            f"{x['window_days']:,}d",
+            f"{x['days_below']}d",
+            f"{x['share_of_window_pct']:.1f}%",
+            str(x["num_runs"]),
+            f"{x['deepest_vs_wma_pct']:+.1f}%" if "deepest_vs_wma_pct" in x else "n/a",
+        ]
+        for x in _halvings
+    ],
+    widths=[1.0, 1.0, 1.0, 1.05, 0.95, 0.9],
+)
+
+doc.add_paragraph()
+
+para(
+    "Three things stand out, and the first two are the ones that change how the rest of "
+    "this document should be read."
+)
+
+bullet(
+    "Six days out of 1,402. Two brief dips in March 2020 — the COVID crash — and it was "
+    "over inside a week. Anyone waiting for the 200-week average as an entry in that "
+    "cycle waited four years for a window that lasted five days.",
+    lead="2016–2020 barely touched it: ",
+)
+
+bullet(
+    "318 days, 22% of the window. One unbroken stretch — 19 August 2022 to 16 March "
+    "2023, 210 days — accounts for 57% of all the time Bitcoin has ever spent below this "
+    "average. The three longest stretches together account for 74%.",
+    lead="2020–2024 is the entire story: ",
+)
+
+bullet(
+    "45 days across 8 separate dips, deepest −22.6%. That is far closer to the 2015 "
+    "pattern (short, shallow, repeatedly interrupted) than to 2022's seven-month "
+    "underwater stretch. The present run, 14 November onward, is the fourth-longest on "
+    "record — and still an eighth the length of 2022's.",
+    lead="The current cycle looks like 2015 so far: ",
+)
+
+callout(
+    "\"Below the average 8.7% of the time\" is true and misleading",
+    "That figure describes the whole history. The time is not spread evenly across it: "
+    "one bear market supplies more than half. A signal that appears for 6 days in one "
+    "cycle and 318 in the next does not have consistent timing — it has whatever timing "
+    "the depth of the bear market imposes.",
+    accent=MUTED,
+)
+
+para(
+    "One caveat on the first row. The average needs 1,400 days of history, so it does not "
+    "exist until May 2014 — 535 days into the 2012 window. Those days are counted as "
+    "unavailable rather than as days above the average. Measured only against the days "
+    "where a comparison was possible, 2012 sits at 3.9% rather than 2.4%."
+)
+
+# ---------------------------------------------------------------------- 7
+h("7.  The halving pattern", 1)
 
 para(
     "Each halving has been followed by a rally of rapidly diminishing size. The timing, "
@@ -385,8 +459,8 @@ callout(
     accent=MUTED,
 )
 
-# ---------------------------------------------------------------------- 7
-h("7.  Cycle tops on both measures", 1)
+# ---------------------------------------------------------------------- 8
+h("8.  Cycle tops on both measures", 1)
 
 table(
     ["Top", "Date", "Price", "× over 200Wk", "MVRV"],
@@ -414,8 +488,8 @@ para(
     "old targets are no longer where the cycle ends."
 )
 
-# ---------------------------------------------------------------------- 8
-h("8.  Putting it together", 1)
+# ---------------------------------------------------------------------- 9
+h("9.  Putting it together", 1)
 
 para(
     "The two references are not competing indicators to pick between. They measure "
@@ -443,15 +517,17 @@ bullet(
 
 para(
     f"A practical reading: the 200-week average says this is a reasonable region to "
-    f"accumulate in. Realized price says that if history repeats there is another "
+    f"accumulate in — though section 6 shows the region does not stay open for a "
+    f"predictable length of time: six consecutive days in one cycle, a seven-month "
+    f"unbroken stretch in another. Realized price says that if history repeats there is another "
     f"{(29569 / LIVE_SPOT - 1) * 100:.0f}–{(39530 / LIVE_SPOT - 1) * 100:.0f}% below, and that "
     f"price has only just crossed the line that marked the start — not the end — of every "
     f"previous bottom. Those are compatible statements, and a plan that survives both is "
     f"the only kind worth making."
 )
 
-# ---------------------------------------------------------------------- 9
-h("9.  What this analysis cannot tell you", 1)
+# --------------------------------------------------------------------- 10
+h("10.  What this analysis cannot tell you", 1)
 
 bullet(
     "Three completed cycles. Every \"has always\" in this document rests on three "
