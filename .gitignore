@@ -18,3 +18,11 @@ Thumbs.db
 
 # logs
 *.log
+
+# Cached upstream data. 1 MB of JSON that fetch_realized.py regenerates on
+# demand; committing it would churn the repo on every refresh without adding
+# anything a clone cannot rebuild.
+/data/
+
+# One-off inspection scripts, not part of the tool
+show_tail.php
