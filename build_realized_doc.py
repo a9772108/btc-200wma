@@ -193,7 +193,10 @@ h("2.  Where you are now", 1)
 # Live figures, fetched 2026-12-04 15:07 UTC from Coinbase, CoinGecko and
 # blockchain.info. The daily series below ends at the 3 December close, so the
 # live line is stated separately rather than folded into it.
-LIVE_SPOT = 51_262.09
+# Live figures fetched 2026-12-04 15:33 UTC from Coinbase, CoinGecko and
+# blockchain.info. The daily series ends at the 3 December close, so the live
+# line is stated separately rather than folded into it.
+LIVE_SPOT = 50_750.90
 LIVE_MVRV = round(LIVE_SPOT / cur["realized_price"], 4)
 LIVE_VS_REALIZED = round((LIVE_SPOT / cur["realized_price"] - 1) * 100, 1)
 LIVE_VS_WMA = round((LIVE_SPOT / cur["wma200"] - 1) * 100, 1)
@@ -222,14 +225,13 @@ para(
 )
 
 callout(
-    "Then it moved",
-    f"Between the 3 December close and the time of writing, price fell to about "
-    f"${LIVE_SPOT:,.0f} — ${LIVE_VS_REALIZED:+.1f}% below realized price, at an MVRV of "
-    f"{LIVE_MVRV:.3f}. That is the first time in this cycle price has traded below the "
-    f"market's average cost basis. Against the 200-week average it is now {LIVE_VS_WMA:+.1f}%. "
-    f"The rest of this document uses the 3 December close so every table is internally "
-    f"consistent; the live figure is stated here because it changes what the next "
-    f"section is describing.",
+    "Then it moved again",
+    f"Since the 3 December close, price has fallen to about ${LIVE_SPOT:,.0f} — "
+    f"{LIVE_VS_REALIZED:+.1f}% BELOW realized price, at an MVRV of {LIVE_MVRV:.3f}. "
+    f"That is the first time this cycle that price has traded under the market's "
+    f"average cost basis. Against the 200-week average it is now {LIVE_VS_WMA:+.1f}%. "
+    f"The tables below use the 3 December close so each is internally consistent; "
+    f"the live figure is stated here because it changes what section 3 is describing.",
     accent=ALERT,
 )
 
@@ -287,22 +289,23 @@ para(
 )
 
 table(
-    ["If it bottomed like…", "MVRV", "Implied price", "From $52,985"],
+    ["If it bottomed like…", "MVRV", "Implied price", "From today's live price"],
     [
-        ["2022 cycle", "0.754", "$39,530", "−25.4%"],
-        ["2018 cycle", "0.690", "$36,174", "−31.7%"],
-        ["2015 cycle", "0.564", "$29,569", "−44.2%"],
+        ["2022 cycle", "0.754", "$39,530", f"{(39530 / LIVE_SPOT - 1) * 100:+.1f}%"],
+        ["2018 cycle", "0.690", "$36,174", f"{(36174 / LIVE_SPOT - 1) * 100:+.1f}%"],
+        ["2015 cycle", "0.564", "$29,569", f"{(29569 / LIVE_SPOT - 1) * 100:+.1f}%"],
     ],
-    widths=[1.8, 0.9, 1.5, 1.5],
+    widths=[1.6, 0.8, 1.3, 1.9],
 )
 
 doc.add_paragraph()
 
 para(
     "That is the honest downside case, and it is not a forecast — it is what the same "
-    "measure produced the last three times. Realized price also drifts: it has already "
-    "fallen 7.1% from its peak of $56,463 in November 2025, and each 10% it falls takes "
-    "the implied floor down with it."
+    "measure produced the last three times. It sharpened since the 3 December close, "
+    "because price fell while realized price barely moved. Realized price also drifts: "
+    "it has already fallen 7.1% from its peak of $56,463 in November 2025, and each 10% "
+    "it falls takes every implied floor down with it."
 )
 
 # ---------------------------------------------------------------------- 5
@@ -324,8 +327,10 @@ doc.add_paragraph()
 para(
     f"Price is below realized price roughly one day in eight. That sounds frequent, but "
     f"it is concentrated: the runs cluster into 2011, 2015, 2018–19 and 2022. When it "
-    f"happens, it lasts weeks or months — the longest was {runs[0]['days']} days. "
-    f"Currently that has not happened once in the present decline."
+    f"happens, it lasts weeks or months — the longest was {runs[0]['days']} days. The "
+    f"present decline had not touched it once until 4 December; it is now "
+    f"{abs(LIVE_VS_REALIZED):.1f}% under, which places the move at the very start of that "
+    f"range rather than inside it."
 )
 
 # ---------------------------------------------------------------------- 6
@@ -419,28 +424,30 @@ para(
 )
 
 bullet(
-    "the 200-week average at −22.6%. It is inside the zone where the last two cycles "
-    "found their low, though not as deep as 2022's −34.1%.",
+    f"the 200-week average at {LIVE_VS_WMA:+.1f}%. It is inside the zone where the last "
+    f"two cycles found their low, and close to 2022's −34.1%.",
     lead="On trend, price is cheap: ",
 )
 bullet(
-    f"realized price as of the 3 December close — though it has since crossed under, to "
-    f"an MVRV near {LIVE_MVRV:.2f}. No cycle has ever bottomed at these levels; all three "
-    f"went materially deeper.",
+    f"realized price as of the 3 December close, and {abs(LIVE_VS_REALIZED):.1f}% below it "
+    f"now, at an MVRV near {LIVE_MVRV:.2f}. It has just entered the region where bottoms "
+    f"have formed — but at its shallowest edge, not its middle.",
     lead="On cost basis, price has only just become cheap: ",
 )
 bullet(
-    f"means the average coin last moved at ${cur['realized_price']:,.0f} — far below the "
+    f"means the average coin last moved at ${cur['realized_price']:,.0f} — well below the "
     f"${cur['wma200']:,.0f} that the last four years of prices averaged. Recent buyers "
     f"paid more than the market's overall cost basis, which is the usual late-bear setup.",
     lead="The gap has a cause: ",
 )
 
 para(
-    "A practical reading: the 200-week average tells you this is a reasonable region to "
-    "be accumulating in. Realized price tells you that if history repeats, there may be "
-    "another 25–45% below. Those are compatible statements, and a plan that survives "
-    "both is the only kind worth making."
+    f"A practical reading: the 200-week average says this is a reasonable region to "
+    f"accumulate in. Realized price says that if history repeats there is another "
+    f"{(29569 / LIVE_SPOT - 1) * 100:.0f}–{(39530 / LIVE_SPOT - 1) * 100:.0f}% below, and that "
+    f"price has only just crossed the line that marked the start — not the end — of every "
+    f"previous bottom. Those are compatible statements, and a plan that survives both is "
+    f"the only kind worth making."
 )
 
 # ---------------------------------------------------------------------- 9
