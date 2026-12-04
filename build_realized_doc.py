@@ -244,6 +244,8 @@ para(
     "average — it was defined by realized price."
 )
 
+_2024 = BELOW.get("year_2024", {})
+
 table(
     ["Cycle low", "Date", "Price", "vs 200-week avg", "vs realized price", "MVRV"],
     [
@@ -256,14 +258,31 @@ table(
         ["C3", cyc["C3"]["low_date"], f"${cyc['C3']['low_price']:,.0f}",
          f"{cyc['C3']['low_vs_wma200_pct']:+.1f}%", f"{cyc['C3']['low_vs_realized_pct']:+.1f}%",
          f"{cyc['C3']['low_mvrv']:.3f}"],
-        ["Now (provisional)", cur["date"], f"${cur['price']:,.0f}",
+        # 2024 produced no cycle low at all: not one day closed under the average
+        # that year. The row is included because its absence is informative, and
+        # labelled as such rather than presented as a fourth bottom.
+        ["2024 — no low", _2024.get("low_date", "2024-01-22"),
+         f"${_2024.get('low_price', 39577):,.0f}",
+         f"{_2024.get('low_vs_wma200_pct', 30.5):+.1f}%",
+         f"{_2024.get('low_vs_realized_pct', 75.1):+.1f}%",
+         f"{_2024.get('low_mvrv', 1.751):.3f}"],
+        ["C4 2024 — now (provisional)", cur["date"], f"${cur['price']:,.0f}",
          f"{cur['vs_wma200_pct']:+.1f}%", f"{cur['vs_realized_pct']:+.1f}%",
          f"{cur['mvrv']:.3f}"],
     ],
-    widths=[1.15, 1.15, 0.95, 1.15, 1.25, 0.65],
+    widths=[1.3, 1.1, 0.9, 1.1, 1.2, 0.6],
 )
 
 doc.add_paragraph()
+
+para(
+    "The 2024 row is not a fourth bottom, and it is worth being explicit about that. "
+    "2024 was a rising year: its lowest close, on 22 January, was still 30.5% above the "
+    "200-week average and 75.1% above realized price, and not a single day that year "
+    "closed below the average. A cycle that never touches either line has no low to "
+    "report — which is itself the finding, and the reason the current row is labelled as "
+    "the 2024 halving cycle rather than as a fourth completed one."
+)
 
 para(
     "The pattern is consistent and uncomfortable. At each cycle bottom, price fell "

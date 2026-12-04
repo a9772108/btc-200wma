@@ -117,6 +117,23 @@ def main() -> int:
         "current": last["mvrv"],
     }
 
+    # 2024 produced no cycle low, but its lowest close belongs in the table so the
+    # absence is visible rather than merely asserted.
+    y2024 = [r for r in rows if r["date"].startswith("2024")]
+    if y2024:
+        jan_low = min(y2024, key=lambda r: r["price"])
+        out["year_2024"] = {
+            "low_date": jan_low["date"],
+            "low_price": jan_low["price"],
+            "low_vs_wma200_pct": round((jan_low["price"] / jan_low["wma200"] - 1) * 100, 1)
+                if jan_low["wma200"] else None,
+            "low_vs_realized_pct": round((jan_low["price"] / jan_low["realized_price"] - 1) * 100, 1),
+            "low_mvrv": round(jan_low["mvrv"], 3),
+            "days_below_wma": len([r for r in y2024 if r["wma200"] and r["price"] < r["wma200"]]),
+            "high_date": max(y2024, key=lambda r: r["price"])["date"],
+            "high_price": max(y2024, key=lambda r: r["price"])["price"],
+        }
+
     cycles = []
     for i, (label, top_date) in enumerate(TOPS):
         top = nearest(top_date)
